@@ -1,0 +1,8 @@
+# Only the dashboard and its three CSV inputs are uploaded to GCP
+*
+!app.py
+!app.yaml
+!requirements.txt
+!treasury_clean.csv
+!model_forecasts.csv
+!model_metrics.csv
