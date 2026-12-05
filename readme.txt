@@ -4,7 +4,7 @@ Author: Alex Biuckians
 ======================================================================
 
 FOLDER LAYOUT
-  DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py
+  Alex_Biuckians_DATS_6313_Final_Project.py
                         Main project script (Sections 6-19)
   readme.txt            This file
   data/
@@ -33,7 +33,7 @@ HOW TO RUN (in this order, from this top folder)
 
   2. Run the main script (in PyCharm: right-click the script > Run, or from
      a terminal):
-         python DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py
+         python Alex_Biuckians_DATS_6313_Final_Project.py
      It takes about 30-60 seconds. All results print to the console
      (Sections 6-19), and the script writes:
        - figures/fig1 ... fig24      PNG figures used in the report
@@ -50,7 +50,7 @@ HOW TO RUN (in this order, from this top folder)
      model comparison table and chart, and forecasts of any model vs the test set.
 
 PUBLIC DASHBOARD (GCP)
-  Deployed URL: <paste your App Engine URL here, e.g. https://PROJECT-ID.uc.r.appspot.com>
+  Deployed URL: https://treasury-dashboard-516820.uk.r.appspot.com/
   To redeploy (Google Cloud SDK installed, project with App Engine enabled):
          cd dashboard
          gcloud app deploy

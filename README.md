@@ -12,7 +12,7 @@ The project analyzes the daily U.S. Treasury par yield curve from 1990 to 2023 a
 
 | Path | Contents |
 |---|---|
-| `DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py` | Main analysis script (report sections 6 to 19) |
+| `Alex_Biuckians_DATS_6313_Final_Project.py` | Main analysis script (report sections 6 to 19) |
 | `data/` | Dataset: U.S. Treasury daily par yield curve rates, 1990-2023 |
 | `figures/` | The 24 figures used in the report, written by the main script |
 | `dashboard/` | Interactive Dash app, its deployment files, and the three result files it reads |
@@ -53,7 +53,7 @@ Requires Python 3.10 or newer.
 
 ```bash
 pip install pandas numpy matplotlib seaborn statsmodels scikit-learn scipy openpyxl
-python DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py
+python Alex_Biuckians_DATS_6313_Final_Project.py
 ```
 
 The script takes about a minute. It prints every result to the console, saves the figures to `figures/`, and writes three CSV files to `dashboard/`.

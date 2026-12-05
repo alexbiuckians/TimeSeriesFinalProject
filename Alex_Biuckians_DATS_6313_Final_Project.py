@@ -67,7 +67,7 @@ Covers (numbering follows the FTP guide):
     with observations ................................................. fig23-fig24
  20 Dashboard (bonus): see dashboard/app.py - run it after this script
 
-Run:      python DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py     (about 1 min; keep the dataset in the
+Run:      python Alex_Biuckians_DATS_6313_Final_Project.py     (about 1 min; keep the dataset in the
           data/ folder, or next to this script, as par-yield-curve-rates-1990-2023.csv
           or the original .csv.xlsx)
 Outputs:  results printed to the console
