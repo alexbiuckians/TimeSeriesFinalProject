@@ -274,7 +274,7 @@ T, S, R = stl.trend, stl.seasonal, stl.resid
 fig = stl.plot(); fig.set_size_inches(12, 9)
 for a in fig.axes: a.set_xlabel("Date")
 fig.suptitle("Figure 8: STL Decomposition - 10yr Yield", y=1.01)
-plt.tight_layout(); plt.savefig("fig8_stl.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig("fig8_stl.png", dpi=200, bbox_inches="tight"); plt.close()
 
 # ---- Detrended & seasonally-adjusted series --------------------------
 detrended = y - T
@@ -1065,8 +1065,9 @@ colors = ["#c0392b" if n.startswith("Box") else "#1f4e79" for n in names]
 plt.bar(names, rmses, color=colors)
 plt.xticks(rotation=45, ha="right"); plt.xlabel("Model"); plt.ylabel("Test RMSE")
 plt.title("Figure 22: Test RMSE Across All Models")
-plt.bar([], [], color="#c0392b", label="Box-Jenkins"); plt.bar([], [], color="#1f4e79", label="Other models")
-plt.legend()
+from matplotlib.patches import Patch
+plt.legend(handles=[Patch(color="#c0392b", label="Box-Jenkins"),
+                    Patch(color="#1f4e79", label="Other models")])
 plt.tight_layout(); plt.savefig("fig22_model_rmse_compare.png", dpi=200); plt.close()
 
 # ---- Forecast function of the best time-series model --------------------
