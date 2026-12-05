@@ -4,18 +4,19 @@ Interactive Dashboard (Dash + Flask) for the U.S. Treasury 10-Year Yield project
 Author: Alex Biuckians
 
 The dashboard shows the SAME results as the report: it reads the three CSV files
-written by Final_Project.py instead of re-fitting its own models.
+written into this folder by the main script (DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py)
+instead of re-fitting its own models.
     treasury_clean.csv    cleaned business-day dataset (Section 6)
     model_forecasts.csv   h-step test-set forecasts of every model (Section 17)
     model_metrics.csv     MSE / RMSE / MAE of every model + the final model flag (Section 18)
 
-LOCAL RUN:
-    pip install -r requirements.txt
-    python Final_Project.py      (run first - creates the three CSV files)
-    python app.py
+LOCAL RUN (from the project's top folder):
+    pip install -r dashboard/requirements.txt
+    python DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py      (run first - creates the three CSV files)
+    python dashboard/app.py
     open http://127.0.0.1:8050 in your browser
 
-GCP (App Engine): see readme.txt -> gcloud app deploy
+GCP (App Engine): see readme.txt -> cd dashboard, then gcloud app deploy
 """
 
 import os
@@ -28,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = "10 yr"
 
 # ----------------------------------------------------------------------
-# Load the outputs of Final_Project.py
+# Load the outputs of the main script (saved next to this file)
 # ----------------------------------------------------------------------
 df = pd.read_csv(os.path.join(HERE, "treasury_clean.csv"), index_col=0, parse_dates=True)
 fcs = pd.read_csv(os.path.join(HERE, "model_forecasts.csv"), index_col=0, parse_dates=True)

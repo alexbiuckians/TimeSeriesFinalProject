@@ -4,7 +4,7 @@ Forecasting the U.S. 10-Year Treasury Yield
 Author: Alex Biuckians
 
 Dataset : U.S. Treasury daily par yield curve rates, 1990-2023
-          (par-yield-curve-rates-1990-2023.csv)
+          (data/par-yield-curve-rates-1990-2023.csv)
 Target  : "10 yr" yield (dependent variable)
 Inputs  : 3 mo, 6 mo, 1 yr, 2 yr, 3 yr, 5 yr, 7 yr yields (independent variables)
 
@@ -65,13 +65,15 @@ Covers (numbering follows the FTP guide):
  18 Final model selection with % improvement over the naive base model
  19 h-step-ahead prediction over the whole test set vs the true values,
     with observations ................................................. fig23-fig24
- 20 Dashboard (bonus): see app.py - run it after this script
+ 20 Dashboard (bonus): see dashboard/app.py - run it after this script
 
-Run:      python DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py     (about 1 min; keep the dataset in this folder,
-          as par-yield-curve-rates-1990-2023.csv or the original .csv.xlsx)
-Outputs:  results printed to the console, fig1-fig24 PNG files,
-          treasury_clean.csv, model_forecasts.csv and model_metrics.csv
-          (the three CSVs are read by app.py) saved in this folder
+Run:      python DATS_6313_Time_Series_Analysis_Final_Project_December_9_2026.py     (about 1 min; keep the dataset in the
+          data/ folder, or next to this script, as par-yield-curve-rates-1990-2023.csv
+          or the original .csv.xlsx)
+Outputs:  results printed to the console
+          figures/    fig1-fig24 PNG files
+          dashboard/  treasury_clean.csv, model_forecasts.csv and model_metrics.csv
+                      (the three CSVs are read by dashboard/app.py)
 Requires: pandas, numpy, matplotlib, seaborn, statsmodels, scikit-learn, scipy,
           openpyxl (only to read the .xlsx version of the dataset)
 """
@@ -92,13 +94,19 @@ import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 # The Treasury file is distributed as an Excel workbook named "...csv.xlsx".
 # Accept whichever version is in the folder so the script never crashes on load.
-DATA_CANDIDATES = ["par-yield-curve-rates-1990-2023.csv",
-                   "par-yield-curve-rates-1990-2023.csv.xlsx",
-                   "par-yield-curve-rates-1990-2023.xlsx"]
+DATA_NAMES = ["par-yield-curve-rates-1990-2023.csv",
+              "par-yield-curve-rates-1990-2023.csv.xlsx",
+              "par-yield-curve-rates-1990-2023.xlsx"]
+# Look in the data/ folder first, then next to this script.
+DATA_CANDIDATES = [os.path.join(d, n) for d in ("data", ".") for n in DATA_NAMES]
 CSV_PATH = next((p for p in DATA_CANDIDATES if os.path.exists(p)), None)
 if CSV_PATH is None:
     raise FileNotFoundError("Put par-yield-curve-rates-1990-2023 (.csv or .xlsx) "
-                            "in the same folder as this script")
+                            "in the data/ folder or next to this script")
+FIG_DIR = "figures"      # all fig1-fig24 PNG files are saved here
+OUT_DIR = "dashboard"    # the three CSV files read by dashboard/app.py are saved here
+os.makedirs(FIG_DIR, exist_ok=True)
+os.makedirs(OUT_DIR, exist_ok=True)
 TARGET = "10 yr"                                    # dependent variable
 plt.style.use("seaborn-v0_8-whitegrid")
 
@@ -163,7 +171,7 @@ plt.plot(y, color="#1f4e79", linewidth=0.8, label="10-Year Treasury Yield")
 plt.title("Figure 1: 10-Year U.S. Treasury Yield (1990-2023)")
 plt.xlabel("Date"); plt.ylabel("Yield (%)")
 plt.legend(); plt.tight_layout()
-plt.savefig("fig1_target_vs_time.png", dpi=200); plt.close()
+plt.savefig(os.path.join(FIG_DIR, "fig1_target_vs_time.png"), dpi=200); plt.close()
 print(f"\n[d] 10yr: first={y.iloc[0]:.2f}  last={y.iloc[-1]:.2f}  "
       f"min={y.min():.2f}  max={y.max():.2f}")
 # ----------------------------------------------------------------------
@@ -173,7 +181,7 @@ fig, ax = plt.subplots(1, 2, figsize=(13, 4))
 plot_acf(y, lags=50, ax=ax[0]);  ax[0].set_title("Figure 2a: ACF - 10yr Yield")
 plot_pacf(y, lags=50, ax=ax[1], method="ywm"); ax[1].set_title("Figure 2b: PACF - 10yr Yield")
 ax[0].set_xlabel("Lag"); ax[0].set_ylabel("ACF"); ax[1].set_xlabel("Lag"); ax[1].set_ylabel("PACF")
-plt.tight_layout(); plt.savefig("fig2_acf_pacf.png", dpi=200);  plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig2_acf_pacf.png"), dpi=200);  plt.close()
  
 # ----------------------------------------------------------------------
 # (f) Correlation matrix (Pearson) with seaborn heatmap
@@ -183,7 +191,7 @@ sns.heatmap(clean.corr(), annot=True, fmt=".2f", cmap="coolwarm",
             vmin=-1, vmax=1, square=True)
 plt.title("Figure 3: Pearson Correlation of Treasury Maturities")
 plt.xlabel("Maturity"); plt.ylabel("Maturity")
-plt.tight_layout(); plt.savefig("fig3_corr_heatmap.png", dpi=200)
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig3_corr_heatmap.png"), dpi=200)
 plt.close()
 corr_t = clean.corr()[TARGET].drop(TARGET).sort_values()
 print("\n[f] Correlation with 10yr (low -> high):\n", corr_t.round(3))
@@ -198,9 +206,9 @@ print(f"\n[g] Total={n}  Train={len(train)}  Test={len(test)}")
 print(f"    Train: {train.index[0].date()} -> {train.index[-1].date()}")
 print(f"    Test : {test.index[0].date()} -> {test.index[-1].date()}")
  
-clean.to_csv("treasury_clean.csv")
-print("\nSaved cleaned dataset -> treasury_clean.csv")
-print("Saved figures -> fig1_target_vs_time.png, fig2_acf_pacf.png, fig3_corr_heatmap.png")
+clean.to_csv(os.path.join(OUT_DIR, "treasury_clean.csv"))
+print("\nSaved cleaned dataset -> dashboard/treasury_clean.csv")
+print("Saved figures -> figures/fig1_target_vs_time.png, fig2_acf_pacf.png, fig3_corr_heatmap.png")
 
 # ======================================================================
 # SECTION 7 - STATIONARITY
@@ -244,15 +252,15 @@ def plot_acf_pacf(series, name, fname, lags=50):
 # ---- Raw series
 print("\n-- RAW series --")
 adf_test(y, "Raw 10yr"); kpss_test(y, "Raw 10yr")
-plot_rolling(y, "Raw 10yr Yield", "fig4_rolling_raw.png")
-plot_acf_pacf(y, "Raw 10yr Yield", "fig5_acf_pacf_raw.png")
+plot_rolling(y, "Raw 10yr Yield", os.path.join(FIG_DIR, "fig4_rolling_raw.png"))
+plot_acf_pacf(y, "Raw 10yr Yield", os.path.join(FIG_DIR, "fig5_acf_pacf_raw.png"))
  
 # ---- First-order difference
 y_diff = y.diff().dropna()
 print("\n-- FIRST-ORDER DIFFERENCED series --")
 adf_test(y_diff, "Differenced 10yr"); kpss_test(y_diff, "Differenced 10yr")
-plot_rolling(y_diff, "Differenced 10yr Yield", "fig6_rolling_diff.png")
-plot_acf_pacf(y_diff, "Differenced 10yr Yield", "fig7_acf_pacf_diff.png")
+plot_rolling(y_diff, "Differenced 10yr Yield", os.path.join(FIG_DIR, "fig6_rolling_diff.png"))
+plot_acf_pacf(y_diff, "Differenced 10yr Yield", os.path.join(FIG_DIR, "fig7_acf_pacf_diff.png"))
  
 print("\nConclusion: raw series non-stationary; d=1 differencing achieves stationarity.")
 print("\nSection 6-7 complete. Figures saved: fig1..fig7.")
@@ -274,7 +282,7 @@ T, S, R = stl.trend, stl.seasonal, stl.resid
 fig = stl.plot(); fig.set_size_inches(12, 9)
 for a in fig.axes: a.set_xlabel("Date")
 fig.suptitle("Figure 8: STL Decomposition - 10yr Yield", y=1.01)
-plt.tight_layout(); plt.savefig("fig8_stl.png", dpi=200, bbox_inches="tight"); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig8_stl.png"), dpi=200, bbox_inches="tight"); plt.close()
 
 # ---- Detrended & seasonally-adjusted series --------------------------
 detrended = y - T
@@ -285,7 +293,7 @@ ax[0].legend(); ax[0].set_title("Detrended Series"); ax[0].set_ylabel("Yield (%)
 ax[1].plot(seasonally_adj, color="teal", lw=0.7, label="Seasonally Adjusted (y - Seasonal)")
 ax[1].legend(); ax[1].set_title("Seasonally Adjusted Series")
 ax[1].set_ylabel("Yield (%)"); ax[1].set_xlabel("Date")
-plt.tight_layout(); plt.savefig("fig9_detrend_seasadj.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig9_detrend_seasadj.png"), dpi=200); plt.close()
 
 # ---- Strength of trend and seasonality -------------------------------
 Ft = max(0, 1 - R.var() / (T + R).var())
@@ -338,7 +346,7 @@ plt.plot(y_test.index, y_test, color="black", lw=0.8, label="Test (actual)")
 plt.plot(hw_fc.index, hw_fc, color="red", lw=1.5, label="Holt-Winters Forecast")
 plt.title("Figure 10: Holt-Winters Forecast vs Test")
 plt.xlabel("Date"); plt.ylabel("Yield (%)"); plt.legend(); plt.tight_layout()
-plt.savefig("fig10_holt_winters.png", dpi=200); plt.close()
+plt.savefig(os.path.join(FIG_DIR, "fig10_holt_winters.png"), dpi=200); plt.close()
 print("\nSection 9 complete. Figure saved: fig10.")
 
 # ======================================================================
@@ -375,7 +383,7 @@ plt.plot(range(1, len(evr)+1), np.cumsum(evr), "o-", color="#1f4e79")
 plt.axhline(0.95, color="red", ls="--", label="95% threshold")
 plt.title("Figure 11: PCA Cumulative Explained Variance")
 plt.xlabel("Number of Components"); plt.ylabel("Cumulative Explained Variance")
-plt.legend(); plt.tight_layout(); plt.savefig("fig11_pca.png", dpi=200); plt.close()
+plt.legend(); plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig11_pca.png"), dpi=200); plt.close()
 
 # ---- (3) VIF ---------------------------------------------------------
 Xc = sm.add_constant(Xtr)                     # VIF needs an intercept column
@@ -472,7 +480,7 @@ plt.plot(idx, drift_pred, "--", label="Drift")
 plt.plot(idx, ses_pred,   "--", label="SES")
 plt.title("Figure 12: Base-Model Forecasts vs Test")
 plt.xlabel("Date"); plt.ylabel("Yield (%)"); plt.legend(); plt.tight_layout()
-plt.savefig("fig12_base_models.png", dpi=200); plt.close()
+plt.savefig(os.path.join(FIG_DIR, "fig12_base_models.png"), dpi=200); plt.close()
 print("\nSection 11 complete. Figure saved: fig12.")
 
 # ======================================================================
@@ -528,7 +536,7 @@ print(f"\n[MLR] 5-fold TimeSeries CV RMSE: {np.round(cv_rmse,4)}  mean={np.mean(
 fig, ax = plt.subplots(figsize=(10, 4))
 _acf_plot(resid, lags=40, ax=ax); ax.set_title("Figure 13: ACF of MLR Residuals")
 ax.set_xlabel("Lag"); ax.set_ylabel("ACF")
-plt.tight_layout(); plt.savefig("fig13_mlr_resid_acf.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig13_mlr_resid_acf.png"), dpi=200); plt.close()
 
 # ---- (f) Q-value (Ljung-Box test on residuals) ----
 lb = acorr_ljungbox(resid, lags=[20], return_df=True)
@@ -544,7 +552,7 @@ plt.plot(yte.index, yte, color="black", lw=0.9, label="Test (actual)")
 plt.plot(yte.index, pred, color="red", lw=1.0, label="MLR Prediction")
 plt.title("Figure 14: MLR - Train, Test, and Predicted")
 plt.xlabel("Date"); plt.ylabel("Yield (%)"); plt.legend(); plt.tight_layout()
-plt.savefig("fig14_mlr_prediction.png", dpi=200); plt.close()
+plt.savefig(os.path.join(FIG_DIR, "fig14_mlr_prediction.png"), dpi=200); plt.close()
 print("\nSection 12 complete. Figures saved: fig13, fig14.")
 # ======================================================================
 # SECTION 13 - ARMA / ARIMA / SARIMA : PRELIMINARY ORDER DETERMINATION
@@ -601,7 +609,7 @@ fig, ax = plt.subplots(1, 2, figsize=(13, 4))
 plot_acf(yd, lags=40, ax=ax[0]);  ax[0].set_title("Figure 15a: ACF - Differenced 10yr")
 plot_pacf(yd, lags=40, ax=ax[1], method="ywm"); ax[1].set_title("Figure 15b: PACF - Differenced 10yr")
 ax[0].set_xlabel("Lag"); ax[0].set_ylabel("ACF"); ax[1].set_xlabel("Lag"); ax[1].set_ylabel("PACF")
-plt.tight_layout(); plt.savefig("fig15_acf_pacf_diff.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig15_acf_pacf_diff.png"), dpi=200); plt.close()
 print("Saved ACF/PACF of the stationary series -> fig15.")
 
 # ----------------------------------------------------------------------
@@ -617,7 +625,7 @@ plt.gca().add_patch(Rectangle((NA - 1, NB), 1, gpac.shape[0] - NB, fill=False,
 plt.legend(loc="upper right")
 plt.title(f"Figure 16: GPAC Table - Differenced 10yr (highlighted: ARMA({NA},{NB}))")
 plt.xlabel("k (AR order)"); plt.ylabel("j (MA order)")
-plt.tight_layout(); plt.savefig("fig16_gpac.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig16_gpac.png"), dpi=200); plt.close()
 print(f"Saved GPAC table heatmap -> fig16.  Highlighted order: ARMA({NA},{NB}).")
 
 # ----------------------------------------------------------------------
@@ -754,7 +762,7 @@ ax.stem(range(K_LAGS + 1), g_hat, label="g(k)")
 ax.axhline(0, color="black", lw=0.6)
 ax.set_title("Figure 17: Estimated Impulse Response g(k) - 7yr -> 10yr (differenced)")
 ax.set_xlabel("Lag k"); ax.set_ylabel("g(k)"); ax.legend()
-plt.tight_layout(); plt.savefig("fig17_impulse_response.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig17_impulse_response.png"), dpi=200); plt.close()
 
 # ---- (2) G-GPAC: GPAC built from g(k) (causal: g(k) = 0 for k < 0) -> orders of B, F
 def gpac_from(seq, J=7, K=7, causal=False):
@@ -792,7 +800,7 @@ print("column. A one-lag numerator is kept to allow a small delayed effect:")
 print("B = b0 + b1 q^-1 (nb = 1), F = 1 (nf = 0). LM tests whether b1 is needed.")
 NB_, NF_ = 1, 0
 plot_gpac(g_gpac, f"Figure 18: G-GPAC Table (selected nb={NB_}, nf={NF_})",
-          "fig18_g_gpac.png", k_hi=1, j_hi=NB_, lab=f"nb={NB_}, nf={NF_}")
+          os.path.join(FIG_DIR, "fig18_g_gpac.png"), k_hi=1, j_hi=NB_, lab=f"nb={NB_}, nf={NF_}")
 
 # ---- (3) H-GPAC: GPAC of v(t) = y(t) - G(q) u(t)  -> orders of C, D
 v_hat = yb - np.convolve(ub, g_hat)[:Nb]
@@ -806,7 +814,7 @@ print("constant column, so a low-order noise model is chosen: MA(1),")
 print("C = 1 + c1 q^-1 (nc = 1), D = 1 (nd = 0).")
 NC_, ND_ = 1, 0
 plot_gpac(h_gpac, f"Figure 19: H-GPAC Table (selected nc={NC_}, nd={ND_})",
-          "fig19_h_gpac.png", k_hi=1, j_hi=NC_, lab=f"nc={NC_}, nd={ND_}")
+          os.path.join(FIG_DIR, "fig19_h_gpac.png"), k_hi=1, j_hi=NC_, lab=f"nc={NC_}, nd={ND_}")
 
 # ---- (4) LM estimation of all Box-Jenkins parameters
 def bj_split(theta, nb, nf, nc, nd):
@@ -861,7 +869,7 @@ fig, ax = plt.subplots(figsize=(8, 4))
 ax.plot(range(len(bj_hist)), bj_hist, "o-", label="SSE")
 ax.set_title("Figure 20: LM Convergence - Box-Jenkins Model")
 ax.set_xlabel("Iteration"); ax.set_ylabel("SSE"); ax.legend()
-plt.tight_layout(); plt.savefig("fig20_bj_lm_sse.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig20_bj_lm_sse.png"), dpi=200); plt.close()
 
 # ---- (5) S and Q statistics
 bj_e = bj_errors(bj_theta, yb, ub, bj_orders)
@@ -924,7 +932,7 @@ band = 2 / np.sqrt(Nb)
 ax[1].axhline(band, color="red", ls="--", label="95% band"); ax[1].axhline(-band, color="red", ls="--")
 ax[1].set_title("Figure 21b: Cross-correlation of Residuals and Pre-whitened Input")
 ax[1].set_xlabel("Lag"); ax[1].set_ylabel("Correlation"); ax[1].legend()
-plt.tight_layout(); plt.savefig("fig21_bj_residuals.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig21_bj_residuals.png"), dpi=200); plt.close()
 
 # ---- (6) h-step forecast (future input unknown -> naive: future change in 7yr = 0)
 def bj_forecast(theta, y_, u_, orders, h_):
@@ -1068,7 +1076,7 @@ plt.title("Figure 22: Test RMSE Across All Models")
 from matplotlib.patches import Patch
 plt.legend(handles=[Patch(color="#c0392b", label="Box-Jenkins"),
                     Patch(color="#1f4e79", label="Other models")])
-plt.tight_layout(); plt.savefig("fig22_model_rmse_compare.png", dpi=200); plt.close()
+plt.tight_layout(); plt.savefig(os.path.join(FIG_DIR, "fig22_model_rmse_compare.png"), dpi=200); plt.close()
 
 # ---- Forecast function of the best time-series model --------------------
 best_name = min((k for k in perf if k != "MLR"), key=lambda n: perf[n][1])
@@ -1151,7 +1159,7 @@ plt.plot(y_test.index, y_test, color="black", lw=1.0, label="Test (actual)")
 plt.plot(final_fc.index, final_fc, color="red", lw=1.0, label=f"{final_name} h-step forecast")
 plt.title("Figure 23: h-Step Ahead Forecast vs True Test Values (Final Model)")
 plt.xlabel("Date"); plt.ylabel("Yield (%)"); plt.legend(); plt.tight_layout()
-plt.savefig("fig23_hstep_forecast.png", dpi=200); plt.close()
+plt.savefig(os.path.join(FIG_DIR, "fig23_hstep_forecast.png"), dpi=200); plt.close()
 
 # ---- Zoomed plot: test window only -----------------------------------
 plt.figure(figsize=(12, 6))
@@ -1159,20 +1167,21 @@ plt.plot(y_test.index, y_test, color="black", lw=1.0, label="Test (actual)")
 plt.plot(final_fc.index, final_fc, color="red", lw=1.0, alpha=.8, label="Forecast")
 plt.title("Figure 24: h-Step Forecast vs Test (Test Window, Zoomed)")
 plt.xlabel("Date"); plt.ylabel("Yield (%)"); plt.legend(); plt.tight_layout()
-plt.savefig("fig24_hstep_zoom.png", dpi=200); plt.close()
+plt.savefig(os.path.join(FIG_DIR, "fig24_hstep_zoom.png"), dpi=200); plt.close()
 
 print(f"Observations: the {final_name} forecast is nearly flat over the {h}-day horizon,")
 print(f"while the actual 10yr moved from {y_test.iloc[0]:.2f}% to {y_test.iloc[-1]:.2f}% "
       f"(range {y_test.min():.2f}-{y_test.max():.2f}%).")
 print("Long-horizon forecasts of a near-random-walk series converge to the last level,")
 print("so the large rate moves in the test window are not predictable from the past series.")
-# ---- Export for the dashboard (app.py) so it shows exactly the report's results
+# ---- Export for the dashboard (dashboard/app.py) so it shows exactly the report's results
 out = pd.DataFrame(fc, index=y_test.index)
 out.insert(0, "Actual", y_test.values)
 out.index.name = "date"
-out.to_csv("model_forecasts.csv")
+out.to_csv(os.path.join(OUT_DIR, "model_forecasts.csv"))
 pd.DataFrame({"model": list(perf), "MSE": [perf[k][0] for k in perf],
               "RMSE": [perf[k][1] for k in perf], "MAE": [perf[k][2] for k in perf],
-              "final": [k == final_name for k in perf]}).to_csv("model_metrics.csv", index=False)
-print("Saved model_forecasts.csv and model_metrics.csv (read by app.py).")
+              "final": [k == final_name for k in perf]}).to_csv(
+                 os.path.join(OUT_DIR, "model_metrics.csv"), index=False)
+print("Saved dashboard/model_forecasts.csv and model_metrics.csv (read by dashboard/app.py).")
 print("\nSection 19 complete. Figures saved: fig23_hstep_forecast, fig24_hstep_zoom.")
